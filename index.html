@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Metode Numerik</title>
+
+<style>
+/* ================= ROOT DARK THEME ================= */
+:root{
+    --bg1:#020617;
+    --bg2:#020617;
+    --bg3:#0f172a;
+    --bg4:#020617;
+    --card:#0f172a;
+    --text:#e5e7eb;
+    --primary:#38bdf8;
+    --accent:#60a5fa;
+    --result-bg:#020617;
+}
+
+/* ================= GLOBAL ================= */
+*{
+    box-sizing:border-box;
+    transition:.3s ease;
+}
+
+body{
+    margin:0;
+    font-family:"Segoe UI",Tahoma,sans-serif;
+    color:var(--text);
+    min-height:100vh;
+
+    /* ANIMATED GRADIENT */
+    background:linear-gradient(-45deg,var(--bg1),var(--bg2),var(--bg3),var(--bg4));
+    background-size:400% 400%;
+    animation:gradientMove 18s ease infinite;
+}
+
+/* BACKGROUND ANIMATION */
+@keyframes gradientMove{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+/* ================= LOADING SCREEN ================= */
+#loader{
+    position:fixed;
+    inset:0;
+    background:#020617;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    z-index:9999;
+}
+
+.spinner{
+    width:60px;
+    height:60px;
+    border:5px solid #1e293b;
+    border-top:5px solid var(--primary);
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+    to{transform:rotate(360deg);}
+}
+
+#loader p{
+    margin-top:15px;
+    color:#94a3b8;
+    letter-spacing:1px;
+}
+
+/* ================= HEADER ================= */
+header{
+    background:linear-gradient(135deg,#020617,#020617);
+    padding:40px 20px;
+    text-align:center;
+    box-shadow:0 8px 30px rgba(0,0,0,.6);
+}
+
+header h1{
+    margin:0;
+    font-size:32px;
+    letter-spacing:2px;
+}
+
+header p{
+    margin-top:10px;
+    color:#94a3b8;
+}
+
+/* ================= CONTAINER ================= */
+.container{
+    max-width:1050px;
+    margin:40px auto;
+    background:var(--card);
+    padding:30px;
+    border-radius:16px;
+    box-shadow:0 15px 40px rgba(0,0,0,.4);
+    border-left:6px solid var(--primary);
+    animation:fadeUp .8s ease;
+}
+
+@keyframes fadeUp{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+.container:hover{
+    transform:translateY(-6px);
+}
+
+/* ================= TITLES ================= */
+h2{
+    border-bottom:3px solid var(--accent);
+    padding-bottom:10px;
+}
+
+/* ================= FORM ================= */
+label{
+    font-weight:600;
+    display:block;
+    margin-top:16px;
+}
+
+textarea,input{
+    width:100%;
+    padding:12px;
+    margin-top:6px;
+    border-radius:8px;
+    border:1px solid #334155;
+    background:#020617;
+    color:var(--text);
+    font-size:15px;
+}
+
+textarea:focus,input:focus{
+    outline:none;
+    border-color:var(--primary);
+    box-shadow:0 0 0 2px rgba(56,189,248,.35);
+}
+
+/* ================= BUTTON ================= */
+button{
+    margin-top:22px;
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(135deg,var(--primary),#1d4ed8);
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{
+    transform:scale(1.04);
+    box-shadow:0 10px 25px rgba(56,189,248,.55);
+}
+
+/* ================= RESULT ================= */
+.result{
+    margin-top:25px;
+    padding:18px;
+    background:var(--result-bg);
+    border-radius:10px;
+    font-family:"Courier New",monospace;
+    white-space:pre-wrap;
+}
+
+/* ================= FOOTER ================= */
+footer{
+    text-align:center;
+    padding:25px;
+    margin-top:40px;
+    font-size:14px;
+    color:#64748b;
+}
+
+/* ================= RESPONSIVE ================= */
+@media(max-width:768px){
+    header h1{font-size:26px;}
+    .container{margin:25px 12px;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOADING -->
+<div id="loader">
+    <div class="spinner"></div>
+    <p>Memuat Aplikasi...</p>
+</div>
+
+<header>
+    <h1>KALKULATOR METODE NUMERIK</h1>
+    <p>Gauss-Jordan & Newton-Raphson</p>
+</header>
+
+<div class="container">
+<h2>1. Metode Gauss-Jordan</h2>
+<label>Matriks Augmented</label>
+<textarea id="matrixInput" rows="5" placeholder="2 1 5&#10;4 4 6"></textarea>
+<button onclick="gaussJordan()">PROSES GAUSS-JORDAN</button>
+<div class="result" id="gaussResult"></div>
+</div>
+
+<div class="container">
+<h2>2. Akar Persamaan Non Linear</h2>
+<label>f(x)</label>
+<input id="functionInput" placeholder="x*x - 4">
+<label>f'(x)</label>
+<input id="derivativeInput" placeholder="2*x">
+<label>Nilai Awal</label>
+<input id="initialGuess" type="number">
+<label>Toleransi</label>
+<input id="tolerance" value="0.0001">
+<button onclick="newtonRaphson()">HITUNG AKAR</button>
+<div class="result" id="rootResult"></div>
+</div>
+
+<footer>
+© 2025 | Metode Numerik – Analisa Numerik
+</footer>
+
+<script>
+/* LOADING */
+window.onload=()=>{
+    setTimeout(()=>document.getElementById("loader").style.display="none",900);
+};
+
+function gaussJordan(){
+    let input=matrixInput.value.trim();
+    if(!input) return;
+    let A=input.split("\n").map(r=>r.split(/\s+/).map(Number));
+    let n=A.length,m=A[0].length;
+    for(let i=0;i<n;i++){
+        let p=A[i][i];
+        for(let j=0;j<m;j++)A[i][j]/=p;
+        for(let k=0;k<n;k++){
+            if(k!==i){
+                let f=A[k][i];
+                for(let j=0;j<m;j++)A[k][j]-=f*A[i][j];
+            }
+        }
+    }
+    let out="Hasil Matriks Tereduksi:\n\n";
+    A.forEach(r=>out+=r.map(v=>v.toFixed(4)).join("   ")+"\n");
+    gaussResult.textContent=out;
+}
+
+function newtonRaphson(){
+    let fx=x=>eval(functionInput.value);
+    let dfx=x=>eval(derivativeInput.value);
+    let x=+initialGuess.value,tol=+tolerance.value;
+    let res="Iterasi Newton-Raphson:\n\n";
+    for(let i=1;i<=50;i++){
+        let x1=x-fx(x)/dfx(x);
+        let err=Math.abs(x1-x);
+        res+=`Iterasi ${i}: x=${x1.toFixed(6)}, error=${err.toExponential(2)}\n`;
+        if(err<tol)break;
+        x=x1;
+    }
+    rootResult.textContent=res+"\nAkar ≈ "+x.toFixed(6);
+}
+</script>
+
+</body>
+</html>
